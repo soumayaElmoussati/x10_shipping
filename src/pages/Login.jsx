@@ -2,21 +2,61 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Eye, EyeOff, LockKeyhole, Mail, ArrowRight,
-  ShieldCheck, Globe2
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  ArrowRight,
+  ShieldCheck,
+  Globe2,
+  AlertCircle,
+  Loader2,
 } from "lucide-react";
+
+import authService from "../services/authService";
 
 export default function Login() {
   const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("admin@x10shipping.com");
-  const [password, setPassword] = useState("password123");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    // Démonstration frontend uniquement.
-    localStorage.setItem("x10_admin", "true");
-    navigate("/dashboard");
+
+    setError("");
+    setLoading(true);
+
+    try {
+      const result = await authService.adminLogin({
+        email: email.trim(),
+        password,
+      });
+
+      if (!result.access_token) {
+        throw new Error("Unable to authenticate your account.");
+      }
+
+      navigate("/dashboard", { replace: true });
+    } catch (err) {
+      const response = err.response?.data;
+
+      const validationErrors = response?.errors
+        ? Object.values(response.errors).flat()
+        : [];
+
+      setError(
+        validationErrors[0] ||
+        response?.message ||
+        err.message ||
+        "Unable to sign in. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -49,6 +89,7 @@ export default function Login() {
               <ShieldCheck />
               <span>Secure operations</span>
             </div>
+
             <div>
               <Globe2 />
               <span>UAE & GCC coverage</span>
@@ -71,23 +112,36 @@ export default function Login() {
             <span className="login-icon">
               <LockKeyhole size={22} />
             </span>
+
             <span className="eyebrow">ADMINISTRATION PORTAL</span>
+
             <h2>Welcome back</h2>
+
             <p>
               Sign in to access your X10 Shipping workspace.
             </p>
           </div>
 
           <form onSubmit={handleLogin}>
+            {error && (
+              <div className="login-error">
+                <AlertCircle size={18} />
+                <span>{error}</span>
+              </div>
+            )}
+
             <div className="form-field">
               <label>Email address</label>
+
               <div className="input-wrapper">
                 <Mail size={19} />
+
                 <input
                   type="email"
                   placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="username"
                   required
                 />
               </div>
@@ -101,21 +155,27 @@ export default function Login() {
 
               <div className="input-wrapper">
                 <LockKeyhole size={19} />
+
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
                   required
                 />
+
                 <button
                   type="button"
                   className="password-toggle"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword
-                    ? <EyeOff size={19} />
-                    : <Eye size={19} />}
+                  {showPassword ? (
+                    <EyeOff size={19} />
+                  ) : (
+                    <Eye size={19} />
+                  )}
                 </button>
               </div>
             </div>
@@ -125,9 +185,22 @@ export default function Login() {
               <span>Remember me</span>
             </label>
 
-            <button type="submit" className="login-submit">
-              Sign in to dashboard
-              <ArrowRight size={19} />
+            <button
+              type="submit"
+              className="login-submit"
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <Loader2 size={19} className="login-spinner" />
+                  Signing in...
+                </>
+              ) : (
+                <>
+                  Sign in to dashboard
+                  <ArrowRight size={19} />
+                </>
+              )}
             </button>
           </form>
 

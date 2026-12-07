@@ -1501,3 +1501,268 @@
     flex: 1;
   }
 }
+
+/* Allow action dropdown to overflow outside the table */
+.customers-table-card {
+  overflow: visible !important;
+}
+
+.customers-table-responsive {
+  overflow-x: auto;
+  overflow-y: visible !important;
+}
+
+.customers-table {
+  overflow: visible;
+}
+
+.customers-table tbody tr {
+  position: relative;
+}
+
+.customers-table tbody td:last-child {
+  position: relative;
+  overflow: visible;
+}
+
+.customer-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  position: relative;
+  overflow: visible;
+}
+
+.customer-menu-wrapper {
+  position: relative;
+  overflow: visible;
+}
+
+.customer-action-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 9999;
+
+  width: 210px;
+  padding: 6px;
+
+  background: #ffffff;
+  border: 1px solid #e8ebf0;
+  border-radius: 10px;
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.16);
+
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.customer-action-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 100%;
+  padding: 10px 12px;
+
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+
+  color: #344054;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.customer-action-menu button:hover {
+  background: #f5f7fa;
+}
+
+.customer-action-menu button.delete-action {
+  color: #dc2626;
+}
+
+.customer-action-menu button.delete-action:hover {
+  background: #fef2f2;
+}
+
+
+/* =========================================
+   X10 SHIPPING - MODAL SCROLL REFINEMENT
+   Keep all existing Customers.css styles
+========================================= */
+
+/* Modal overlay: never scroll the entire overlay */
+.customer-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  overflow: hidden;
+
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+/* Modal container */
+.customer-modal {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 620px;
+
+  height: auto;
+  max-height: calc(100dvh - 48px);
+
+  min-height: 0;
+
+  overflow: hidden;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.20);
+}
+
+.customer-modal-wide {
+  max-width: 900px;
+}
+
+/* Header stays fixed */
+.customer-modal-header,
+.customer-details-header {
+  flex: 0 0 auto;
+  position: relative;
+
+  background: var(--surface);
+  z-index: 2;
+}
+
+/* Only form content scrolls */
+.customer-form {
+  flex: 1 1 auto;
+
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  overscroll-behavior: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: rgba(241, 90, 0, 0.45) transparent;
+}
+
+/* Only customer details content scrolls */
+.customer-details-body {
+  flex: 1 1 auto;
+
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  overscroll-behavior: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: rgba(241, 90, 0, 0.45) transparent;
+}
+
+/* Confirmation content */
+.customer-confirm-modal {
+  flex: 1 1 auto;
+
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  overscroll-behavior: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: rgba(241, 90, 0, 0.45) transparent;
+}
+
+/* Elegant scrollbar - Chrome, Edge, Safari */
+.customer-form::-webkit-scrollbar,
+.customer-details-body::-webkit-scrollbar,
+.customer-confirm-modal::-webkit-scrollbar {
+  width: 5px;
+}
+
+.customer-form::-webkit-scrollbar-track,
+.customer-details-body::-webkit-scrollbar-track,
+.customer-confirm-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.customer-form::-webkit-scrollbar-thumb,
+.customer-details-body::-webkit-scrollbar-thumb,
+.customer-confirm-modal::-webkit-scrollbar-thumb {
+  background: rgba(241, 90, 0, 0.32);
+  border-radius: 20px;
+}
+
+.customer-form::-webkit-scrollbar-thumb:hover,
+.customer-details-body::-webkit-scrollbar-thumb:hover,
+.customer-confirm-modal::-webkit-scrollbar-thumb:hover {
+  background: #F15A00;
+}
+
+/* Footer stays fixed */
+.customer-modal-footer {
+  flex: 0 0 auto;
+
+  position: relative;
+  z-index: 2;
+
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+
+  box-shadow: 0 -5px 16px rgba(15, 23, 42, 0.025);
+}
+
+/* Keep form footer spacing */
+.customer-form .customer-modal-footer {
+  margin-left: -25px;
+  margin-right: -25px;
+}
+
+/* Confirmation footer */
+.customer-confirm-modal .customer-modal-footer {
+  margin-left: -25px;
+  margin-right: -25px;
+}
+
+/* Details modal header */
+.customer-details-header {
+  flex-shrink: 0;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .customer-modal-overlay {
+    padding: 10px;
+  }
+
+  .customer-modal {
+    max-height: calc(100dvh - 20px);
+  }
+
+  .customer-form .customer-modal-footer,
+  .customer-confirm-modal .customer-modal-footer {
+    margin-left: -17px;
+    margin-right: -17px;
+  }
+}
