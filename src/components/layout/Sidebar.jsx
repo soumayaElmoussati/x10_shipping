@@ -21,7 +21,6 @@ const menuGroups = [
       { label: "Shipment Requests", icon: ClipboardList, path: "/requests", badge: "12" },
       { label: "All Shipments", icon: Package, path: "/shipments" },
       { label: "Dispatch Management", icon: Truck, path: "/dispatch" },
-      { label: "Pickup Management", icon: MapPin, path: "/pickups" },
     ],
   },
   {

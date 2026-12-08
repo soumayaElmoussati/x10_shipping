@@ -1,5 +1,6 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import carrierService from "../../services/carrierService";
 import {
   Search,
   Filter,
@@ -42,220 +43,7 @@ import {
 } from "lucide-react";
 import "./Carriers.css";
 
-/* =========================================
-   DUMMY DATA
-========================================= */
-
-const initialCarriers = [
-  {
-    id: "CAR-001",
-    code: "IMILE",
-    name: "iMile",
-    description:
-      "International last-mile delivery and logistics solutions across the Middle East.",
-    website: "https://www.imile.com",
-    email: "operations@imile.com",
-    phone: "+971 4 123 4567",
-    headquarters: "Dubai, UAE",
-    logo: "IM",
-    color: "imile",
-    type: "Regional",
-    countries: ["UAE", "Saudi Arabia", "Qatar", "Kuwait", "Bahrain", "Oman"],
-    services: ["Express", "Standard", "Same Day"],
-    pickup: true,
-    packaging: true,
-    tracking: true,
-    returns: true,
-    active: true,
-    apiStatus: "Connected",
-    apiEnvironment: "Sandbox",
-    apiEndpoint: "https://api.imile.com",
-    apiVersion: "v1",
-    totalShipments: 1250,
-    delivered: 1120,
-    rating: 4.8,
-    deliveryTime: "2–4 days",
-    createdAt: "2026-08-12",
-    lastSync: "2026-11-19 10:42",
-    currency: "AED",
-  },
-  {
-    id: "CAR-002",
-    code: "ARAMEX",
-    name: "Aramex",
-    description:
-      "Global transportation, logistics and express delivery services.",
-    website: "https://www.aramex.com",
-    email: "support@aramex.com",
-    phone: "+971 600 544 000",
-    headquarters: "Dubai, UAE",
-    logo: "AR",
-    color: "aramex",
-    type: "International",
-    countries: ["UAE", "Saudi Arabia", "Qatar", "Kuwait", "Bahrain", "Oman"],
-    services: ["Express", "Standard"],
-    pickup: true,
-    packaging: true,
-    tracking: true,
-    returns: true,
-    active: true,
-    apiStatus: "Connected",
-    apiEnvironment: "Production",
-    apiEndpoint: "https://ws.aramex.net",
-    apiVersion: "v2",
-    totalShipments: 890,
-    delivered: 810,
-    rating: 4.6,
-    deliveryTime: "2–5 days",
-    createdAt: "2026-07-20",
-    lastSync: "2026-11-19 09:35",
-    currency: "AED",
-  },
-  {
-    id: "CAR-003",
-    code: "DHL",
-    name: "DHL Express",
-    description:
-      "International express transportation and premium delivery network.",
-    website: "https://www.dhl.com",
-    email: "express@dhl.com",
-    phone: "+971 600 567 567",
-    headquarters: "Dubai, UAE",
-    logo: "DH",
-    color: "dhl",
-    type: "International",
-    countries: ["UAE", "Saudi Arabia", "Qatar", "Kuwait", "Bahrain", "Oman"],
-    services: ["Express", "International"],
-    pickup: true,
-    packaging: true,
-    tracking: true,
-    returns: true,
-    active: true,
-    apiStatus: "Not Configured",
-    apiEnvironment: "Sandbox",
-    apiEndpoint: "",
-    apiVersion: "v1",
-    totalShipments: 520,
-    delivered: 475,
-    rating: 4.9,
-    deliveryTime: "1–3 days",
-    createdAt: "2026-09-02",
-    lastSync: null,
-    currency: "AED",
-  },
-  {
-    id: "CAR-004",
-    code: "SMSA",
-    name: "SMSA Express",
-    description:
-      "Saudi-based logistics and express delivery provider.",
-    website: "https://www.smsaexpress.com",
-    email: "info@smsaexpress.com",
-    phone: "+966 920 009 999",
-    headquarters: "Riyadh, Saudi Arabia",
-    logo: "SM",
-    color: "smsa",
-    type: "Regional",
-    countries: ["Saudi Arabia", "UAE", "Bahrain", "Kuwait"],
-    services: ["Express", "Standard"],
-    pickup: true,
-    packaging: false,
-    tracking: true,
-    returns: true,
-    active: false,
-    apiStatus: "Disconnected",
-    apiEnvironment: "Sandbox",
-    apiEndpoint: "",
-    apiVersion: "v1",
-    totalShipments: 240,
-    delivered: 210,
-    rating: 4.5,
-    deliveryTime: "2–4 days",
-    createdAt: "2026-09-15",
-    lastSync: "2026-11-12 14:20",
-    currency: "AED",
-  },
-  {
-    id: "CAR-005",
-    code: "AJEX",
-    name: "AJEX Logistics",
-    description:
-      "Regional logistics solutions connecting Saudi Arabia and GCC markets.",
-    website: "https://www.aj-ex.com",
-    email: "contact@aj-ex.com",
-    phone: "+966 800 100 0033",
-    headquarters: "Riyadh, Saudi Arabia",
-    logo: "AJ",
-    color: "ajex",
-    type: "Regional",
-    countries: ["Saudi Arabia", "UAE", "Bahrain", "Oman"],
-    services: ["Express", "Standard"],
-    pickup: true,
-    packaging: true,
-    tracking: true,
-    returns: false,
-    active: true,
-    apiStatus: "Error",
-    apiEnvironment: "Sandbox",
-    apiEndpoint: "https://sandbox.aj-ex.com/api",
-    apiVersion: "v1",
-    totalShipments: 180,
-    delivered: 150,
-    rating: 4.3,
-    deliveryTime: "3–5 days",
-    createdAt: "2026-10-01",
-    lastSync: "2026-11-18 16:45",
-    currency: "AED",
-  },
-];
-
-const initialLogs = [
-  {
-    id: 1,
-    carrier: "iMile",
-    event: "Authentication successful",
-    type: "success",
-    endpoint: "/auth/token",
-    date: "2026-11-19 10:42:15",
-    response: "200 OK",
-  },
-  {
-    id: 2,
-    carrier: "Aramex",
-    event: "Shipment tracking synchronized",
-    type: "success",
-    endpoint: "/tracking",
-    date: "2026-11-19 09:35:20",
-    response: "200 OK",
-  },
-  {
-    id: 3,
-    carrier: "AJEX Logistics",
-    event: "API connection timeout",
-    type: "error",
-    endpoint: "/api/shipments",
-    date: "2026-11-18 16:45:10",
-    response: "504 Gateway Timeout",
-  },
-  {
-    id: 4,
-    carrier: "iMile",
-    event: "Shipment booking request",
-    type: "info",
-    endpoint: "/shipment/create",
-    date: "2026-11-18 14:20:00",
-    response: "200 OK",
-  },
-  {
-    id: 5,
-    carrier: "SMSA Express",
-    event: "Connection disconnected",
-    type: "warning",
-    endpoint: "/connection",
-    date: "2026-11-12 14:20:00",
-    response: "Connection closed",
-  },
-];
+import { createPortal } from "react-dom";
 
 const countries = [
   "UAE",
@@ -349,13 +137,68 @@ function ModalHeader({ eyebrow, title, description, onClose }) {
   );
 }
 
+function normalizeCarrier(carrier = {}) {
+  const apiConfig = carrier.api_config || carrier.apiConfig || {};
+  const id = carrier.id ?? "";
+  const name = carrier.name || "Unnamed carrier";
+  const apiStatus = carrier.apiStatus || carrier.api_status || apiConfig.connection_status || "Not Configured";
+
+  return {
+    ...carrier,
+    id,
+    code: carrier.code || "",
+    name,
+    description: carrier.description || "",
+    website: carrier.website || "",
+    email: carrier.email || "",
+    phone: carrier.phone || "",
+    headquarters: carrier.headquarters || "",
+    logo: carrier.logo || name.slice(0, 2).toUpperCase(),
+    color: carrier.color || "default",
+    type: carrier.type || "Regional",
+    countries: Array.isArray(carrier.countries) ? carrier.countries : [],
+    services: Array.isArray(carrier.services) ? carrier.services : [],
+    pickup: Boolean(carrier.pickup),
+    packaging: Boolean(carrier.packaging),
+    tracking: Boolean(carrier.tracking),
+    returns: Boolean(carrier.returns),
+    active: Boolean(carrier.active),
+    apiStatus,
+    apiEnvironment: carrier.apiEnvironment || carrier.api_environment || apiConfig.environment || "Sandbox",
+    apiEndpoint: carrier.apiEndpoint || carrier.api_endpoint || apiConfig.endpoint || "",
+    apiVersion: carrier.apiVersion || carrier.api_version || apiConfig.version || "v1",
+    totalShipments: carrier.totalShipments ?? carrier.total_shipments ?? null,
+    delivered: carrier.delivered ?? null,
+    rating: carrier.rating ?? null,
+    deliveryTime: carrier.deliveryTime || carrier.delivery_time || null,
+    createdAt: carrier.createdAt || carrier.created_at || null,
+    lastSync: carrier.lastSync || carrier.last_sync || apiConfig.last_sync_at || null,
+    currency: carrier.currency || "AED",
+  };
+}
+
+function getApiError(error, fallback) {
+  return error?.response?.data?.message ||
+    error?.response?.data?.errors && Object.values(error.response.data.errors).flat().join(" ") ||
+    error?.message || fallback;
+}
+
 /* =========================================
    MAIN COMPONENT
 ========================================= */
 
 export default function Carriers() {
-  const [carriers, setCarriers] = useState(initialCarriers);
-  const [logs, setLogs] = useState(initialLogs);
+  const [carriers, setCarriers] = useState([]);
+  const [logs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [pageError, setPageError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [pagination, setPagination] = useState({
+    current_page: 1, per_page: 5, total: 0, last_page: 1, from: 0, to: 0,
+  });
+  const [statsData, setStatsData] = useState({ total: 0, active: 0, connected: 0, issues: 0 });
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Statuses");
@@ -377,103 +220,101 @@ export default function Carriers() {
 
   const [formData, setFormData] = useState(emptyCarrier);
   const [formError, setFormError] = useState("");
+  const [apiMessage, setApiMessage] = useState("");
 
   const [apiData, setApiData] = useState({
-    endpoint: "",
-    version: "v1",
-    environment: "Sandbox",
-    authType: "Bearer Token",
-    apiKey: "",
-    apiSecret: "",
-    timeout: "30000",
-    webhookUrl: "",
+    endpoint: "", version: "v1", environment: "Sandbox", authType: "Bearer Token",
+    apiKey: "", apiSecret: "", timeout: "30000", webhookUrl: "",
   });
 
   const [showApiKey, setShowApiKey] = useState(false);
   const [showApiSecret, setShowApiSecret] = useState(false);
 
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+
+  
+
+  /* API DATA */
+  useEffect(() => {
+    let cancelled = false;
+
+    const load = async () => {
+      setLoading(true);
+      setPageError("");
+      try {
+        const params = {
+          page: currentPage,
+          per_page: pageSize,
+          search: search.trim() || undefined,
+          status: ["Active", "Inactive"].includes(statusFilter)
+            ? statusFilter.toLowerCase() : undefined,
+          type: typeFilter !== "All Types" ? typeFilter : undefined,
+          country: countryFilter !== "All Countries" ? countryFilter : undefined,
+        };
+        const [listResult, statsResult] = await Promise.all([
+          carrierService.getCarriers(params),
+          carrierService.getCarrierStats(),
+        ]);
+        if (cancelled) return;
+
+        const listRoot = listResult?.data || listResult;
+        const listPayload = listRoot?.data && !Array.isArray(listRoot.data)
+          ? listRoot.data
+          : listRoot;
+        const rows = Array.isArray(listPayload?.carriers)
+          ? listPayload.carriers
+          : Array.isArray(listPayload?.data) ? listPayload.data : [];
+        setCarriers(rows.map(normalizeCarrier));
+
+        const page = listPayload?.pagination || {};
+        setPagination({
+          current_page: Number(page.current_page || currentPage),
+          per_page: Number(page.per_page || pageSize),
+          total: Number(page.total ?? rows.length),
+          last_page: Number(page.last_page || 1),
+          from: Number(page.from || (rows.length ? 1 : 0)),
+          to: Number(page.to || rows.length),
+        });
+
+        const statsRoot = statsResult?.data || statsResult || {};
+        const stats = statsRoot?.data || statsRoot;
+        setStatsData({
+          total: Number(stats.total ?? stats.total_carriers ?? 0),
+          active: Number(stats.active ?? stats.active_carriers ?? 0),
+          connected: Number(stats.connected ?? stats.api_connected ?? 0),
+          issues: Number(stats.issues ?? stats.integration_issues ?? 0),
+        });
+      } catch (error) {
+        if (!cancelled) setPageError(getApiError(error, "Unable to load carriers from the server."));
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    load();
+    return () => { cancelled = true; };
+  }, [search, statusFilter, typeFilter, countryFilter, currentPage, pageSize, refreshKey]);
+
   /* FILTERING */
-
   const filteredCarriers = useMemo(() => {
-    return carriers.filter((carrier) => {
-      const query = search.toLowerCase();
+    if (statusFilter === "Connected") {
+      return carriers.filter((carrier) => carrier.apiStatus === "Connected");
+    }
+    if (statusFilter === "Not Connected") {
+      return carriers.filter((carrier) => carrier.apiStatus !== "Connected");
+    }
+    return carriers;
+  }, [carriers, statusFilter]);
 
-      const matchesSearch =
-        carrier.name.toLowerCase().includes(query) ||
-        carrier.code.toLowerCase().includes(query) ||
-        carrier.id.toLowerCase().includes(query) ||
-        carrier.email.toLowerCase().includes(query);
-
-      const matchesStatus =
-        statusFilter === "All Statuses" ||
-        (statusFilter === "Active" && carrier.active) ||
-        (statusFilter === "Inactive" && !carrier.active) ||
-        (statusFilter === "Connected" &&
-          carrier.apiStatus === "Connected") ||
-        (statusFilter === "Not Connected" &&
-          carrier.apiStatus !== "Connected");
-
-      const matchesType =
-        typeFilter === "All Types" || carrier.type === typeFilter;
-
-      const matchesCountry =
-        countryFilter === "All Countries" ||
-        carrier.countries.includes(countryFilter);
-
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesType &&
-        matchesCountry
-      );
-    });
-  }, [carriers, search, statusFilter, typeFilter, countryFilter]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredCarriers.length / pageSize)
-  );
-
-  const startIndex = (currentPage - 1) * pageSize;
-
-  const paginatedCarriers = filteredCarriers.slice(
-    startIndex,
-    startIndex + pageSize
-  );
+  const totalPages = Math.max(1, pagination.last_page || 1);
+  const paginatedCarriers = filteredCarriers;
 
   /* STATISTICS */
-
   const stats = [
-    {
-      label: "Total Carriers",
-      value: carriers.length,
-      icon: Truck,
-      color: "orange",
-      description: "Registered delivery partners",
-    },
-    {
-      label: "Active Carriers",
-      value: carriers.filter((c) => c.active).length,
-      icon: CheckCircle2,
-      color: "green",
-      description: "Available for assignments",
-    },
-    {
-      label: "API Connected",
-      value: carriers.filter((c) => c.apiStatus === "Connected").length,
-      icon: Zap,
-      color: "blue",
-      description: "Configured integrations",
-    },
-    {
-      label: "Integration Issues",
-      value: carriers.filter(
-        (c) => c.apiStatus === "Error" || c.apiStatus === "Disconnected"
-      ).length,
-      icon: AlertCircle,
-      color: "purple",
-      description: "Require technical attention",
-    },
+    { label: "Total Carriers", value: statsData.total, icon: Truck, color: "orange", description: "Registered delivery partners" },
+    { label: "Active Carriers", value: statsData.active, icon: CheckCircle2, color: "green", description: "Available for assignments" },
+    { label: "API Connected", value: statsData.connected, icon: Zap, color: "blue", description: "Configured integrations" },
+    { label: "Integration Issues", value: statsData.issues, icon: AlertCircle, color: "purple", description: "Require technical attention" },
   ];
 
   /* FORM */
@@ -511,73 +352,71 @@ export default function Carriers() {
     }));
   };
 
-  const saveCarrier = (e) => {
+  const saveCarrier = async (e) => {
     e.preventDefault();
+    setFormError("");
 
-    if (
-      !formData.name.trim() ||
-      !formData.code.trim() ||
-      !formData.email.trim()
-    ) {
+    if (!formData.name.trim() || !formData.code.trim() || !formData.email.trim()) {
       setFormError("Please complete all required fields.");
       return;
     }
-
     if (!formData.countries.length || !formData.services.length) {
       setFormError("Select at least one country and one service.");
       return;
     }
 
-    const codeExists = carriers.some(
-      (c) =>
-        c.code.toLowerCase() === formData.code.trim().toLowerCase() &&
-        c.id !== editingCarrier?.id
-    );
+    const payload = {
+      name: formData.name.trim(),
+      code: formData.code.trim().toUpperCase(),
+      description: formData.description,
+      website: formData.website,
+      email: formData.email,
+      phone: formData.phone,
+      headquarters: formData.headquarters,
+      type: formData.type,
+      currency: formData.currency || "AED",
+      active: Boolean(formData.active),
+      countries: formData.countries,
+      services: formData.services,
+      pickup: Boolean(formData.pickup),
+      packaging: Boolean(formData.packaging),
+      tracking: Boolean(formData.tracking),
+      returns: Boolean(formData.returns),
+    };
 
-    if (codeExists) {
-      setFormError("This carrier code already exists.");
-      return;
+    setSaving(true);
+    try {
+      if (editingCarrier) {
+        await carrierService.updateCarrier(editingCarrier.id, payload);
+      } else {
+        await carrierService.createCarrier(payload);
+        setCurrentPage(1);
+      }
+      setShowForm(false);
+      setEditingCarrier(null);
+      setRefreshKey((value) => value + 1);
+    } catch (error) {
+      setFormError(getApiError(error, "Unable to save this carrier."));
+    } finally {
+      setSaving(false);
     }
-
-    if (editingCarrier) {
-      setCarriers((prev) =>
-        prev.map((c) =>
-          c.id === editingCarrier.id
-            ? { ...c, ...formData, name: formData.name.trim() }
-            : c
-        )
-      );
-    } else {
-      const newCarrier = {
-        ...formData,
-        id: `CAR-${String(Date.now()).slice(-6)}`,
-        name: formData.name.trim(),
-        code: formData.code.trim().toUpperCase(),
-        logo: formData.code.trim().slice(0, 2).toUpperCase(),
-        color: "default",
-        totalShipments: 0,
-        delivered: 0,
-        rating: 0,
-        deliveryTime: "Not available",
-        createdAt: new Date().toISOString().slice(0, 10),
-        lastSync: null,
-        currency: "AED",
-      };
-
-      setCarriers((prev) => [newCarrier, ...prev]);
-      setCurrentPage(1);
-    }
-
-    setShowForm(false);
-    setEditingCarrier(null);
   };
 
   /* DETAILS */
 
-  const openDetails = (carrier) => {
+  const openDetails = async (carrier) => {
     setSelectedCarrier(carrier);
     setShowDetails(true);
     setMenuId(null);
+    try {
+      const result = await carrierService.getCarrier(carrier.id);
+      const resultRoot = result?.data || result;
+      const payload = resultRoot?.data || resultRoot;
+      const details = payload?.carrier || payload;
+      if (details && details.id) setSelectedCarrier(normalizeCarrier(details));
+    } catch (error) {
+      setPageError(getApiError(error, "Unable to load carrier details."));
+    }
   };
 
   /* API CONFIGURATION */
@@ -596,87 +435,32 @@ export default function Carriers() {
       webhookUrl: "",
     });
 
+    setApiMessage("");
     setShowApi(true);
     setMenuId(null);
     setShowDetails(false);
   };
 
-  const saveApiConfig = (e) => {
+  const saveApiConfig = async (e) => {
     e.preventDefault();
-
-    if (!apiData.endpoint.trim()) {
-      return;
-    }
-
-    setCarriers((prev) =>
-      prev.map((c) =>
-        c.id === selectedCarrier.id
-          ? {
-              ...c,
-              apiEndpoint: apiData.endpoint,
-              apiVersion: apiData.version,
-              apiEnvironment: apiData.environment,
-              apiStatus: "Not Configured",
-            }
-          : c
-      )
-    );
-
-    setLogs((prev) => [
-      {
-        id: Date.now(),
-        carrier: selectedCarrier.name,
-        event: "API configuration saved",
-        type: "info",
-        endpoint: apiData.endpoint,
-        date: new Date().toLocaleString(),
-        response: "Configuration saved locally",
-      },
-      ...prev,
-    ]);
-
-    setShowApi(false);
+    setApiMessage("API configuration persistence is not exposed by the current carrier endpoints. Add a dedicated API-config endpoint before saving credentials.");
   };
 
-  /* SIMULATED CONNECTION TEST */
-
+  /* CONNECTION TEST */
   const testConnection = () => {
-    setCarriers((prev) =>
-      prev.map((c) =>
-        c.id === selectedCarrier.id
-          ? { ...c, apiStatus: "Connected" }
-          : c
-      )
-    );
-
-    setLogs((prev) => [
-      {
-        id: Date.now(),
-        carrier: selectedCarrier.name,
-        event: "Manual connection test (simulation)",
-        type: "success",
-        endpoint: apiData.endpoint || selectedCarrier.apiEndpoint,
-        date: new Date().toLocaleString(),
-        response: "Simulation successful",
-      },
-      ...prev,
-    ]);
-
-    setSelectedCarrier((prev) => ({
-      ...prev,
-      apiStatus: "Connected",
-    }));
+    setApiMessage("A real connection-test endpoint is not available in the current backend routes. No simulated success has been recorded.");
   };
 
   /* STATUS */
 
-  const toggleActive = (carrier) => {
-    setCarriers((prev) =>
-      prev.map((c) =>
-        c.id === carrier.id ? { ...c, active: !c.active } : c
-      )
-    );
+  const toggleActive = async (carrier) => {
     setMenuId(null);
+    try {
+      await carrierService.updateCarrierStatus(carrier.id, !carrier.active);
+      setRefreshKey((value) => value + 1);
+    } catch (error) {
+      setPageError(getApiError(error, "Unable to update carrier status."));
+    }
   };
 
   /* DELETE */
@@ -687,12 +471,19 @@ export default function Carriers() {
     setMenuId(null);
   };
 
-  const deleteCarrier = () => {
-    setCarriers((prev) =>
-      prev.filter((c) => c.id !== selectedCarrier.id)
-    );
-    setShowDelete(false);
-    setSelectedCarrier(null);
+  const deleteCarrier = async () => {
+    if (!selectedCarrier) return;
+    setDeleting(true);
+    try {
+      await carrierService.deleteCarrier(selectedCarrier.id);
+      setShowDelete(false);
+      setSelectedCarrier(null);
+      setRefreshKey((value) => value + 1);
+    } catch (error) {
+      setPageError(getApiError(error, "Unable to delete carrier."));
+    } finally {
+      setDeleting(false);
+    }
   };
 
   /* FILTER RESET */
@@ -708,6 +499,7 @@ export default function Carriers() {
   const refreshPage = () => {
     resetFilters();
     setMenuId(null);
+    setRefreshKey((value) => value + 1);
   };
 
   const closeModals = () => {
@@ -717,6 +509,47 @@ export default function Carriers() {
     setShowLogs(false);
     setShowDelete(false);
   };
+
+
+const handleMenuClick = (carrier, event) => {
+  if (menuId === carrier.id) {
+    setMenuId(null);
+    setSelectedCarrier(null);
+    return;
+  }
+
+  const rect = event.currentTarget.getBoundingClientRect();
+
+  const menuWidth = 210;
+  const menuHeight = 250;
+  const spaceBelow = window.innerHeight - rect.bottom;
+  const spaceAbove = rect.top;
+
+  let top;
+
+  if (spaceBelow >= menuHeight + 10) {
+    top = rect.bottom + 6;
+  } else if (spaceAbove >= menuHeight + 10) {
+    top = rect.top - menuHeight - 6;
+  } else {
+    top = Math.max(
+      8,
+      Math.min(
+        rect.bottom + 6,
+        window.innerHeight - menuHeight - 8
+      )
+    );
+  }
+
+  const left = Math.max(
+    8,
+    Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8)
+  );
+
+  setMenuPosition({ top, left });
+  setSelectedCarrier(carrier);
+  setMenuId(carrier.id);
+};
 
   /* =========================================
      RENDER
@@ -795,6 +628,12 @@ export default function Carriers() {
       {/* CARRIER TABLE */}
 
       <div className="carriers-table-card">
+        {pageError && (
+          <div className="carrier-form-error" role="alert">
+            <AlertCircle size={15} /> {pageError}
+            <button type="button" onClick={() => setPageError("")}> <X size={13} /> </button>
+          </div>
+        )}
         <div className="carriers-table-header">
           <div>
             <h3>Delivery Partners</h3>
@@ -805,7 +644,7 @@ export default function Carriers() {
           </div>
 
           <span className="carriers-total-pill">
-            {filteredCarriers.length} Carriers
+            {pagination.total} Carriers
           </span>
         </div>
 
@@ -908,7 +747,7 @@ export default function Carriers() {
             </thead>
 
             <tbody>
-              {paginatedCarriers.map((carrier) => (
+              {!loading && paginatedCarriers.map((carrier) => (
                 <tr key={carrier.id}>
                   <td>
                     <div className="carrier-identity">
@@ -955,9 +794,9 @@ export default function Carriers() {
 
                   <td>
                     <div className="carrier-shipment-count">
-                      <strong>{carrier.totalShipments.toLocaleString()}</strong>
+                      <strong>{carrier.totalShipments == null ? "—" : Number(carrier.totalShipments).toLocaleString()}</strong>
                       <span>
-                        {carrier.delivered.toLocaleString()} delivered
+                        {carrier.delivered == null ? "Delivery data unavailable" : `${Number(carrier.delivered).toLocaleString()} delivered`}
                       </span>
                     </div>
                   </td>
@@ -978,66 +817,86 @@ export default function Carriers() {
                   </td>
 
                   <td>
-                    <div className="carriers-actions">
-                      <button
-                        className="carriers-action-icon"
-                        title="View details"
-                        onClick={() => openDetails(carrier)}
-                      >
-                        <Eye size={15} />
-                      </button>
+  <div className="carriers-actions">
+    <button
+      className="carriers-action-icon"
+      title="View details"
+      onClick={() => openDetails(carrier)}
+    >
+      <Eye size={15} />
+    </button>
 
-                      <div className="carriers-menu-wrapper">
-                        <button
-                          className="carriers-action-icon"
-                          title="More actions"
-                          onClick={() =>
-                            setMenuId(
-                              menuId === carrier.id ? null : carrier.id
-                            )
-                          }
-                        >
-                          <MoreHorizontal size={17} />
-                        </button>
-
-                        {menuId === carrier.id && (
-                          <div className="carriers-action-menu">
-                            <button onClick={() => openDetails(carrier)}>
-                              <Eye size={14} /> View details
-                            </button>
-
-                            <button onClick={() => openEditForm(carrier)}>
-                              <Edit3 size={14} /> Edit carrier
-                            </button>
-
-                            <button onClick={() => openApiConfig(carrier)}>
-                              <Settings size={14} /> API configuration
-                            </button>
-
-                            <button onClick={() => toggleActive(carrier)}>
-                              <Power size={14} />
-                              {carrier.active ? "Deactivate" : "Activate"}
-                            </button>
-
-                            <div className="carrier-menu-divider" />
-
-                            <button
-                              className="danger"
-                              onClick={() => openDelete(carrier)}
-                            >
-                              <Trash2 size={14} /> Delete carrier
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </td>
+    <button
+      className="carriers-action-icon"
+      title="More actions"
+      onClick={(e) => handleMenuClick(carrier, e)}
+    >
+      <MoreHorizontal size={17} />
+    </button>
+  </div>
+</td>
                 </tr>
               ))}
             </tbody>
           </table>
 
-          {paginatedCarriers.length === 0 && (
+          {menuId !== null && selectedCarrier &&
+  createPortal(
+    <>
+      <div
+        className="carriers-menu-backdrop"
+        onClick={() => {
+          setMenuId(null);
+          setSelectedCarrier(null);
+        }}
+      />
+
+      <div
+        className="carriers-action-menu carriers-action-menu-portal"
+        style={{
+          top: menuPosition.top,
+          left: menuPosition.left,
+        }}
+      >
+        <button onClick={() => { setMenuId(null); openDetails(selectedCarrier); }}>
+          <Eye size={14} /> View details
+        </button>
+
+        <button onClick={() => { setMenuId(null); openEditForm(selectedCarrier); }}>
+          <Edit3 size={14} /> Edit carrier
+        </button>
+
+        <button onClick={() => { setMenuId(null); openApiConfig(selectedCarrier); }}>
+          <Settings size={14} /> API configuration
+        </button>
+
+        <button onClick={() => { setMenuId(null); toggleActive(selectedCarrier); }}>
+          <Power size={14} />
+          {selectedCarrier.active ? "Deactivate" : "Activate"}
+        </button>
+
+        <div className="carrier-menu-divider" />
+
+        <button
+          className="danger"
+          onClick={() => { setMenuId(null); openDelete(selectedCarrier); }}
+        >
+          <Trash2 size={14} /> Delete carrier
+        </button>
+      </div>
+    </>,
+    document.body
+  )}
+
+          {loading && (
+            <div className="carriers-empty">
+              <RefreshCw size={30} />
+              <strong>Loading carriers...</strong>
+              <p>Fetching delivery partners from the server.</p>
+            </div>
+          )}
+
+          {!loading && paginatedCarriers.length === 0 && (
             <div className="carriers-empty">
               <Truck size={35} />
               <strong>No carriers found</strong>
@@ -1052,12 +911,10 @@ export default function Carriers() {
         <div className="carriers-pagination">
           <span>
             Showing{" "}
-            <strong>{filteredCarriers.length ? startIndex + 1 : 0}</strong>{" "}
+            <strong>{pagination.from || 0}</strong>{" "}
             to{" "}
-            <strong>
-              {Math.min(startIndex + pageSize, filteredCarriers.length)}
-            </strong>{" "}
-            of <strong>{filteredCarriers.length}</strong> carriers
+            <strong>{pagination.to || 0}</strong>{" "}
+            of <strong>{pagination.total}</strong> carriers
           </span>
 
           <div className="carriers-pagination-controls">
@@ -1297,9 +1154,9 @@ export default function Carriers() {
                   Cancel
                 </button>
 
-                <button type="submit" className="carriers-btn-primary">
+                <button type="submit" className="carriers-btn-primary" disabled={saving}>
                   <Save size={15} />
-                  {editingCarrier ? "Save Changes" : "Create Carrier"}
+                  {saving ? "Saving..." : editingCarrier ? "Save Changes" : "Create Carrier"}
                 </button>
               </div>
             </form>
@@ -1344,11 +1201,11 @@ export default function Carriers() {
               <div className="carrier-details-stats">
                 <div>
                   <span>Total Shipments</span>
-                  <strong>{selectedCarrier.totalShipments}</strong>
+                  <strong>{selectedCarrier.totalShipments == null ? "—" : Number(selectedCarrier.totalShipments).toLocaleString()}</strong>
                 </div>
                 <div>
                   <span>Delivered</span>
-                  <strong>{selectedCarrier.delivered}</strong>
+                  <strong>{selectedCarrier.delivered == null ? "—" : Number(selectedCarrier.delivered).toLocaleString()}</strong>
                 </div>
                 <div>
                   <span>Rating</span>
@@ -1664,11 +1521,14 @@ export default function Carriers() {
                 <div className="carrier-api-warning">
                   <AlertCircle size={16} />
                   <span>
-                    No real API request is performed. Credentials entered
-                    here are temporary UI state and are not persisted.
-                    Never use production secrets in this prototype.
+                    API credentials must be stored and encrypted by the Laravel backend. They must never be persisted in the browser.
                   </span>
                 </div>
+                {apiMessage && (
+                  <div className="carrier-form-error" role="alert">
+                    <AlertCircle size={15} /> {apiMessage}
+                  </div>
+                )}
               </div>
 
               <div className="carrier-modal-footer">
@@ -1708,7 +1568,7 @@ export default function Carriers() {
             <ModalHeader
               eyebrow="SYSTEM MONITORING"
               title="Integration Logs"
-              description="Monitor simulated API events and carrier integration activity."
+              description="Monitor API events and carrier integration activity recorded by the backend."
               onClose={() => setShowLogs(false)}
             />
 
@@ -1830,8 +1690,9 @@ export default function Carriers() {
               <button
                 className="carrier-btn-danger"
                 onClick={deleteCarrier}
+                disabled={deleting}
               >
-                <Trash2 size={15} /> Delete Carrier
+                <Trash2 size={15} /> {deleting ? "Deleting..." : "Delete Carrier"}
               </button>
             </div>
           </div>

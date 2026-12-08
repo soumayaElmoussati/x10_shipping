@@ -777,22 +777,26 @@
   color: var(--orange);
 }
 
+
 /* =========================================
-   MODALS
+   X10 SHIPPING - PREMIUM MODAL SYSTEM
 ========================================= */
 
 .carrier-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  padding: 20px;
-  background: rgba(0,0,0,.64);
-  backdrop-filter: blur(4px);
+  padding: 24px;
+  background: rgba(15, 23, 42, .58);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow-y: auto;
-  animation: carrierFade .18s ease;
+
+  overflow: hidden;
+  animation: carrierFade .2s ease;
 }
 
 @keyframes carrierFade {
@@ -803,23 +807,34 @@
 .carrier-modal {
   width: 100%;
   max-width: 850px;
-  max-height: calc(100vh - 40px);
-  overflow-y: auto;
+  height: auto;
+  max-height: min(850px, calc(100dvh - 48px));
+
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  overflow: hidden;
+
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 20px 70px rgba(0,0,0,.25);
-  animation: carrierSlide .2s ease;
+  border-radius: 14px;
+
+  box-shadow:
+    0 24px 70px rgba(15, 23, 42, .20),
+    0 4px 15px rgba(15, 23, 42, .06);
+
+  animation: carrierSlide .22s ease;
 }
 
 @keyframes carrierSlide {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px) scale(.99);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -835,17 +850,18 @@
   max-width: 850px;
 }
 
-.carrier-delete-modal {
-  max-width: 440px;
-  padding: 30px;
-}
+/* HEADER - FIXED */
 
 .carrier-modal-header {
-  padding: 23px 25px;
+  flex: 0 0 auto;
+  padding: 22px 25px;
+
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 15px;
+
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
@@ -860,39 +876,191 @@
 
 .carrier-modal-header h2 {
   font: 700 21px var(--heading);
+  color: var(--text);
 }
 
 .carrier-modal-header p {
   margin-top: 6px;
   color: var(--text-secondary);
   font-size: 11px;
+  line-height: 1.6;
 }
 
 .carrier-modal-close {
-  width: 33px;
-  height: 33px;
+  width: 35px;
+  height: 35px;
   flex-shrink: 0;
+
   display: grid;
   place-items: center;
+
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 8px;
+
   color: var(--text-secondary);
+  transition: .2s;
 }
 
 .carrier-modal-close:hover {
   color: var(--orange);
-  border-color: var(--orange);
+  background: var(--orange-soft);
+  border-color: rgba(241,90,0,.25);
 }
 
+/* BODY - THE ONLY SCROLLABLE AREA */
+
+.carrier-form-body,
+.carrier-api-body,
+.carrier-details-body,
+.carrier-logs-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(241,90,0,.42) transparent;
+}
+
+.carrier-form-body,
+.carrier-api-body {
+  padding: 23px 25px;
+}
+
+.carrier-details-body {
+  padding: 21px 25px;
+}
+
+.carrier-logs-list {
+  padding: 10px 25px;
+  max-height: none;
+}
+
+/* CUSTOM SCROLLBAR */
+
+.carrier-form-body::-webkit-scrollbar,
+.carrier-api-body::-webkit-scrollbar,
+.carrier-details-body::-webkit-scrollbar,
+.carrier-logs-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.carrier-form-body::-webkit-scrollbar-track,
+.carrier-api-body::-webkit-scrollbar-track,
+.carrier-details-body::-webkit-scrollbar-track,
+.carrier-logs-list::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 5px 0;
+}
+
+.carrier-form-body::-webkit-scrollbar-thumb,
+.carrier-api-body::-webkit-scrollbar-thumb,
+.carrier-details-body::-webkit-scrollbar-thumb,
+.carrier-logs-list::-webkit-scrollbar-thumb {
+  background: rgba(241,90,0,.35);
+  border-radius: 20px;
+}
+
+.carrier-form-body::-webkit-scrollbar-thumb:hover,
+.carrier-api-body::-webkit-scrollbar-thumb:hover,
+.carrier-details-body::-webkit-scrollbar-thumb:hover,
+.carrier-logs-list::-webkit-scrollbar-thumb:hover {
+  background: #F15A00;
+}
+
+/* FOOTER - FIXED */
+
 .carrier-modal-footer {
+  flex: 0 0 auto;
+
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 9px;
-  padding: 17px 25px;
+
+  padding: 16px 25px;
+
+  background: var(--surface);
   border-top: 1px solid var(--border);
 }
+
+/* DELETE MODAL */
+
+.carrier-delete-modal {
+  max-width: 440px;
+  padding: 30px;
+  text-align: center;
+  overflow: visible;
+}
+
+.carrier-delete-modal .carrier-modal-footer {
+  margin: 22px -30px -30px;
+  border-radius: 0 0 14px 14px;
+}
+
+/* LOGS SUMMARY - FIXED */
+
+.carrier-logs-summary {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+  padding: 17px 25px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .carrier-overlay {
+    padding: 10px;
+  }
+
+  .carrier-modal {
+    max-height: calc(100dvh - 20px);
+    border-radius: 11px;
+    margin: auto 0;
+  }
+
+  .carrier-modal-header {
+    padding: 17px 15px;
+  }
+
+  .carrier-modal-header h2 {
+    font-size: 18px;
+  }
+
+  .carrier-form-body,
+  .carrier-api-body,
+  .carrier-details-body {
+    padding: 17px 15px;
+  }
+
+  .carrier-modal-footer {
+    padding: 13px 15px;
+    flex-wrap: wrap;
+  }
+
+  .carrier-logs-summary {
+    padding: 13px 15px;
+  }
+
+  .carrier-logs-list {
+    padding: 10px 15px;
+  }
+
+  .carrier-delete-modal {
+    padding: 22px;
+  }
+
+  .carrier-delete-modal .carrier-modal-footer {
+    margin: 20px -22px -22px;
+  }
+}
+
 
 /* =========================================
    FORMS
@@ -1725,4 +1893,181 @@
   .carrier-delete-modal .carrier-modal-footer {
     margin: 20px -22px -22px;
   }
+}
+
+
+
+/* =========================================
+   ADD / EDIT CARRIER - MODAL FIX
+========================================= */
+
+/* Modal container */
+.carrier-form-modal {
+  width: 100%;
+  max-width: 850px;
+  height: min(850px, calc(100dvh - 48px));
+  max-height: calc(100dvh - 48px);
+
+  display: flex;
+  flex-direction: column;
+
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Header stays fixed */
+.carrier-form-modal > .carrier-modal-header {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+  background: var(--surface);
+}
+
+/* Form occupies remaining modal height */
+.carrier-form-modal > form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Only form body scrolls */
+.carrier-form-modal .carrier-form-body {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 0;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  padding: 23px 25px;
+
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(241,90,0,.45) transparent;
+}
+
+/* Scrollbar - Chrome / Edge */
+.carrier-form-modal .carrier-form-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.carrier-form-modal .carrier-form-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.carrier-form-modal .carrier-form-body::-webkit-scrollbar-thumb {
+  background: rgba(241,90,0,.35);
+  border-radius: 20px;
+}
+
+.carrier-form-modal .carrier-form-body::-webkit-scrollbar-thumb:hover {
+  background: #F15A00;
+}
+
+/* Footer always visible */
+.carrier-form-modal .carrier-modal-footer {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+
+  padding: 16px 25px;
+
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+
+  box-shadow: 0 -4px 12px rgba(15,23,42,.025);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .carrier-form-modal {
+    height: calc(100dvh - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+
+  .carrier-form-modal .carrier-form-body {
+    padding: 17px 15px;
+  }
+
+  .carrier-form-modal .carrier-modal-footer {
+    padding: 13px 15px;
+    gap: 8px;
+  }
+
+  .carrier-form-modal .carrier-modal-footer button {
+    flex: 1;
+  }
+}
+
+/* ACTION DROPDOWN - OVERFLOW FIX */
+
+/* Main table wrapper */
+.carriers-table-wrapper {
+  overflow: visible !important;
+  position: relative;
+}
+
+/* Table container */
+.carriers-table-container {
+  overflow: visible !important;
+  position: relative;
+}
+
+/* Table */
+.carriers-table {
+  overflow: visible;
+}
+
+/* Actions cell */
+.carriers-table td:last-child {
+  position: relative;
+  overflow: visible;
+}
+
+/* Dropdown menu */
+.carrier-actions-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 8px;
+  z-index: 9999;
+  min-width: 190px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.16);
+}
+
+/* Keep dropdown above neighboring rows */
+.carriers-table tr:has(.carrier-actions-dropdown) {
+  position: relative;
+  z-index: 10;
+}
+
+/* Dropdown trigger */
+.carrier-actions-trigger {
+  position: relative;
+  z-index: 11;
+}
+
+.carriers-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+}
+
+.carriers-action-menu-portal {
+  position: fixed !important;
+  z-index: 9999 !important;
+  width: 210px;
+  max-height: 300px;
+  overflow-y: auto;
 }
