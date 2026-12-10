@@ -1,5 +1,4 @@
-
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Search, Filter, RefreshCw, Plus, Package, Truck,
   Clock, CheckCircle2, AlertCircle, MapPin, Calendar,
@@ -8,205 +7,15 @@ import {
   ArrowRight, Building2, ClipboardList, Send,
   Globe2, History, Check, RotateCcw, FileText
 } from "lucide-react";
+import {
+  getShipmentRequests,
+  getShipmentRequestStats,
+  getAssignableCarriers,
+  assignCarrierToRequest,
+} from "../../services/shipmentRequestService";
 import "./ShipmentRequests.css";
 
-const initialShipments = [
-  {
-    id: "SHP-2026-001",
-    customer: "Ahmed Benali",
-    email: "ahmed.benali@gmail.com",
-    phone: "+971 50 123 4567",
-    origin: "Dubai",
-    originCountry: "UAE",
-    destination: "Riyadh",
-    destinationCountry: "Saudi Arabia",
-    type: "Documents",
-    weight: "1.2 kg",
-    dimensions: "30 × 20 × 5 cm",
-    pieces: 1,
-    service: "Express",
-    date: "2026-11-19",
-    status: "New Request",
-    priority: "Normal",
-    carrier: null,
-    price: 45,
-    currency: "AED",
-    description: "Business documents in a sealed envelope.",
-    recipient: "Mohammed Al Saud",
-    recipientPhone: "+966 55 987 6543",
-  },
-  {
-    id: "SHP-2026-002",
-    customer: "Sara Khalid",
-    email: "sara.k@gmail.com",
-    phone: "+971 55 222 3344",
-    origin: "Abu Dhabi",
-    originCountry: "UAE",
-    destination: "Doha",
-    destinationCountry: "Qatar",
-    type: "Electronics",
-    weight: "3.5 kg",
-    dimensions: "40 × 30 × 20 cm",
-    pieces: 1,
-    service: "Standard",
-    date: "2026-11-19",
-    status: "Under Review",
-    priority: "High",
-    carrier: null,
-    price: 85,
-    currency: "AED",
-    description: "Electronic accessories, carefully packed.",
-    recipient: "Fatima Hassan",
-    recipientPhone: "+974 33 123 456",
-  },
-  {
-    id: "SHP-2026-003",
-    customer: "Omar Abdullah",
-    email: "omar.a@gmail.com",
-    phone: "+971 52 456 7890",
-    origin: "Sharjah",
-    originCountry: "UAE",
-    destination: "Kuwait City",
-    destinationCountry: "Kuwait",
-    type: "Clothing",
-    weight: "5 kg",
-    dimensions: "50 × 40 × 30 cm",
-    pieces: 2,
-    service: "Express",
-    date: "2026-11-18",
-    status: "Ready for Assignment",
-    priority: "Normal",
-    carrier: null,
-    price: 110,
-    currency: "AED",
-    description: "Clothing items.",
-    recipient: "Yousef Ahmad",
-    recipientPhone: "+965 55 123 456",
-  },
-  {
-    id: "SHP-2026-004",
-    customer: "Noura Ibrahim",
-    email: "noura.i@gmail.com",
-    phone: "+971 56 111 2233",
-    origin: "Dubai",
-    originCountry: "UAE",
-    destination: "Manama",
-    destinationCountry: "Bahrain",
-    type: "Personal Items",
-    weight: "8 kg",
-    dimensions: "60 × 40 × 35 cm",
-    pieces: 3,
-    service: "Standard",
-    date: "2026-11-18",
-    status: "Assigned",
-    priority: "Normal",
-    carrier: "iMile",
-    trackingNumber: "IML987654321",
-    price: 160,
-    currency: "AED",
-    description: "Personal belongings.",
-    recipient: "Ali Hassan",
-    recipientPhone: "+973 39 123 456",
-  },
-  {
-    id: "SHP-2026-005",
-    customer: "Khalid Mansour",
-    email: "khalid.m@gmail.com",
-    phone: "+971 54 333 2211",
-    origin: "Ajman",
-    originCountry: "UAE",
-    destination: "Muscat",
-    destinationCountry: "Oman",
-    type: "Electronics",
-    weight: "2 kg",
-    dimensions: "35 × 25 × 15 cm",
-    pieces: 1,
-    service: "Express",
-    date: "2026-11-17",
-    status: "In Transit",
-    priority: "High",
-    carrier: "iMile",
-    trackingNumber: "IML123456789",
-    price: 95,
-    currency: "AED",
-    description: "Electronic device.",
-    recipient: "Salim Al Balushi",
-    recipientPhone: "+968 99 123 456",
-  },
-  {
-    id: "SHP-2026-006",
-    customer: "Mariam Saeed",
-    email: "mariam.s@gmail.com",
-    phone: "+971 50 444 5566",
-    origin: "Dubai",
-    originCountry: "UAE",
-    destination: "Riyadh",
-    destinationCountry: "Saudi Arabia",
-    type: "Documents",
-    weight: "0.8 kg",
-    dimensions: "25 × 18 × 3 cm",
-    pieces: 1,
-    service: "Express",
-    date: "2026-11-16",
-    status: "Delivered",
-    priority: "Normal",
-    carrier: "iMile",
-    trackingNumber: "IML456789123",
-    price: 40,
-    currency: "AED",
-    description: "Legal documents.",
-    recipient: "Sara Mohammed",
-    recipientPhone: "+966 50 123 4567",
-  },
-];
-
-const carriers = [
-  {
-    id: "imile",
-    name: "iMile",
-    description: "UAE & GCC delivery network",
-    services: ["Express", "Standard"],
-    coverage: ["Saudi Arabia", "Qatar", "Kuwait", "Bahrain", "Oman", "UAE"],
-    logo: "IM",
-    price: 45,
-    delivery: "2–4 business days",
-    active: true,
-  },
-  {
-    id: "aramex",
-    name: "Aramex",
-    description: "International shipping services",
-    services: ["Express", "Standard"],
-    coverage: ["Saudi Arabia", "Qatar", "Kuwait", "Bahrain", "Oman", "UAE"],
-    logo: "AR",
-    price: 55,
-    delivery: "2–5 business days",
-    active: true,
-  },
-  {
-    id: "dhl",
-    name: "DHL Express",
-    description: "International express delivery",
-    services: ["Express"],
-    coverage: ["Saudi Arabia", "Qatar", "Kuwait", "Bahrain", "Oman", "UAE"],
-    logo: "DH",
-    price: 75,
-    delivery: "1–3 business days",
-    active: true,
-  },
-];
-
-const statusOptions = [
-  "New Request",
-  "Under Review",
-  "Ready for Assignment",
-  "Assigned",
-  "Pickup Scheduled",
-  "Picked Up",
-  "In Transit",
-  "Delivered",
-  "Cancelled",
-];
+const statusOptions = ["New Request", "Assigned"];
 
 const statusClass = (status) => {
   const map = {
@@ -233,7 +42,12 @@ function StatusBadge({ status }) {
 }
 
 function ShipmentRequests() {
-  const [shipments, setShipments] = useState(initialShipments);
+  const [shipments, setShipments] = useState([]);
+  const [apiStats, setApiStats] = useState(null);
+  const [carriers, setCarriers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [assigning, setAssigning] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Statuses");
   const [countryFilter, setCountryFilter] = useState("All Countries");
@@ -241,11 +55,76 @@ function ShipmentRequests() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
 
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
+
+    try {
+      const [requests, statsData, carrierList] = await Promise.all([
+        getShipmentRequests(),
+        getShipmentRequestStats(),
+        getAssignableCarriers(),
+      ]);
+
+      setShipments(requests);
+      setApiStats(statsData);
+      setCarriers(carrierList);
+    } catch (error) {
+      setLoadError(
+        error.response?.data?.message ||
+          "Unable to load shipment requests. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
   const [selectedShipment, setSelectedShipment] = useState(null);
   const [showAssignment, setShowAssignment] = useState(false);
   const [selectedCarrier, setSelectedCarrier] = useState("");
   const [assignmentError, setAssignmentError] = useState("");
   const [menuId, setMenuId] = useState(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+
+  // The action menu is positioned with fixed coordinates so it is never
+  // clipped by the scrollable table container.
+  const toggleMenu = (event, shipmentId) => {
+    if (menuId === shipmentId) {
+      setMenuId(null);
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const menuWidth = 175;
+    const menuHeight = 100;
+    const openUp = window.innerHeight - rect.bottom < menuHeight + 12;
+
+    setMenuPosition({
+      top: openUp ? rect.top - menuHeight - 5 : rect.bottom + 5,
+      left: Math.max(8, rect.right - menuWidth),
+    });
+    setMenuId(shipmentId);
+  };
+
+  useEffect(() => {
+    if (!menuId) return undefined;
+
+    const close = () => setMenuId(null);
+
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    document.addEventListener("click", close);
+
+    return () => {
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+      document.removeEventListener("click", close);
+    };
+  }, [menuId]);
 
   const filteredShipments = useMemo(() => {
     return shipments.filter((shipment) => {
@@ -284,35 +163,31 @@ function ShipmentRequests() {
   const stats = [
     {
       label: "Total Requests",
-      value: shipments.length,
+      value: apiStats?.total ?? shipments.length,
       icon: Package,
       color: "orange",
       description: "All shipment requests",
     },
     {
-      label: "Pending Review",
-      value: shipments.filter((s) =>
-        ["New Request", "Under Review"].includes(s.status)
-      ).length,
+      label: "New Requests",
+      value: apiStats?.new_request ?? 0,
       icon: Clock,
       color: "blue",
-      description: "Awaiting admin review",
-    },
-    {
-      label: "Ready for Assignment",
-      value: shipments.filter((s) => s.status === "Ready for Assignment").length,
-      icon: Truck,
-      color: "purple",
       description: "Awaiting carrier selection",
     },
     {
-      label: "In Transit",
-      value: shipments.filter((s) =>
-        ["In Transit", "Picked Up"].includes(s.status)
-      ).length,
+      label: "Assigned",
+      value: apiStats?.assigned ?? 0,
+      icon: Truck,
+      color: "purple",
+      description: "Carrier selected",
+    },
+    {
+      label: "Express Requests",
+      value: apiStats?.express ?? 0,
       icon: Globe2,
       color: "green",
-      description: "Currently being delivered",
+      description: "Priority delivery service",
     },
   ];
 
@@ -324,47 +199,43 @@ function ShipmentRequests() {
     setMenuId(null);
   };
 
-  const assignCarrier = () => {
+  const assignCarrier = async () => {
     if (!selectedCarrier || !selectedShipment) {
       setAssignmentError("Please select a carrier before continuing.");
       return;
     }
 
-    const carrier = carriers.find((c) => c.id === selectedCarrier);
+    setAssigning(true);
+    setAssignmentError("");
 
-    if (!carrier) return;
+    try {
+      const updatedShipment = await assignCarrierToRequest(
+        selectedShipment.id,
+        selectedCarrier
+      );
 
-    const trackingNumber =
-      `${carrier.logo}-${Date.now().toString().slice(-8)}`;
+      setShipments((prev) =>
+        prev.map((shipment) =>
+          shipment.id === updatedShipment.id ? updatedShipment : shipment
+        )
+      );
 
-    const updated = shipments.map((shipment) =>
-      shipment.id === selectedShipment.id
-        ? {
-            ...shipment,
-            carrier: carrier.name,
-            trackingNumber,
-            status: "Assigned",
-          }
-        : shipment
-    );
+      // Refresh the counters shown in the cards.
+      getShipmentRequestStats().then(setApiStats).catch(() => {});
 
-    setShipments(updated);
-    setShowAssignment(false);
-    setSelectedShipment(null);
-  };
+      setShowAssignment(false);
+      setSelectedShipment(null);
+    } catch (error) {
+      const data = error.response?.data;
 
-  const updateStatus = (shipment, newStatus) => {
-    setShipments((prev) =>
-      prev.map((s) =>
-        s.id === shipment.id ? { ...s, status: newStatus } : s
-      )
-    );
-
-    setSelectedShipment((prev) =>
-      prev?.id === shipment.id ? { ...prev, status: newStatus } : prev
-    );
-
-    setMenuId(null);
+      setAssignmentError(
+        data?.errors
+          ? Object.values(data.errors).flat()[0]
+          : data?.message || "Unable to assign the carrier. Please try again."
+      );
+    } finally {
+      setAssigning(false);
+    }
   };
 
   const resetFilters = () => {
@@ -397,11 +268,12 @@ function ShipmentRequests() {
           <button
             className="shipment-btn-secondary"
             onClick={() => {
-              setShipments([...initialShipments]);
+              loadData();
               resetFilters();
             }}
+            disabled={loading}
           >
-            <RefreshCw size={15} /> Refresh
+            <RefreshCw size={15} /> {loading ? "Loading..." : "Refresh"}
           </button>
           <button
             className="shipment-btn-primary"
@@ -411,6 +283,20 @@ function ShipmentRequests() {
           </button>
         </div>
       </div>
+
+      {loadError && (
+        <div className="shipment-assignment-error" style={{ marginBottom: 16 }}>
+          <AlertCircle size={15} />
+          {loadError}
+          <button
+            className="shipment-btn-secondary"
+            style={{ marginLeft: "auto" }}
+            onClick={loadData}
+          >
+            Try again
+          </button>
+        </div>
+      )}
 
       {/* STATS */}
       <div className="shipment-stats-grid">
@@ -571,7 +457,7 @@ function ShipmentRequests() {
                   <td>
                     <div className="shipment-package">
                       <strong>{shipment.type}</strong>
-                      <span>{shipment.weight} · {shipment.pieces} pc</span>
+                      <span>{shipment.weight} · {shipment.paymentResponsibility} pays</span>
                     </div>
                   </td>
 
@@ -616,15 +502,26 @@ function ShipmentRequests() {
                         <button
                           className="shipment-action-icon"
                           title="More actions"
-                          onClick={() =>
-                            setMenuId(menuId === shipment.id ? null : shipment.id)
-                          }
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            toggleMenu(event, shipment.id);
+                          }}
                         >
                           <MoreHorizontal size={17} />
                         </button>
 
                         {menuId === shipment.id && (
-                          <div className="shipment-action-menu">
+                          <div
+                            className="shipment-action-menu"
+                            style={{
+                              position: "fixed",
+                              top: menuPosition.top,
+                              left: menuPosition.left,
+                              right: "auto",
+                              zIndex: 1000,
+                            }}
+                            onClick={(event) => event.stopPropagation()}
+                          >
                             <button
                               onClick={() => {
                                 setSelectedShipment(shipment);
@@ -634,31 +531,9 @@ function ShipmentRequests() {
                               <Eye size={14} /> View details
                             </button>
 
-                            {["New Request", "Under Review", "Ready for Assignment"].includes(
-                              shipment.status
-                            ) && (
+                            {shipment.status === "New Request" && (
                               <button onClick={() => openAssignment(shipment)}>
                                 <Truck size={14} /> Assign carrier
-                              </button>
-                            )}
-
-                            {shipment.status === "New Request" && (
-                              <button
-                                onClick={() =>
-                                  updateStatus(shipment, "Under Review")
-                                }
-                              >
-                                <ClipboardList size={14} /> Start review
-                              </button>
-                            )}
-
-                            {shipment.status === "Assigned" && (
-                              <button
-                                onClick={() =>
-                                  updateStatus(shipment, "Pickup Scheduled")
-                                }
-                              >
-                                <Calendar size={14} /> Schedule pickup
                               </button>
                             )}
                           </div>
@@ -671,7 +546,14 @@ function ShipmentRequests() {
             </tbody>
           </table>
 
-          {paginatedShipments.length === 0 && (
+          {loading && (
+            <div className="shipment-empty">
+              <RefreshCw size={30} />
+              <strong>Loading shipment requests...</strong>
+            </div>
+          )}
+
+          {!loading && paginatedShipments.length === 0 && (
             <div className="shipment-empty">
               <Package size={34} />
               <strong>No shipment requests found</strong>
@@ -778,6 +660,14 @@ function ShipmentRequests() {
                     <strong>{selectedShipment.destination}, {selectedShipment.destinationCountry}</strong>
                   </div>
                   <div className="shipment-detail-line">
+                    <span>Pickup address</span>
+                    <strong>{selectedShipment.pickupAddress}</strong>
+                  </div>
+                  <div className="shipment-detail-line">
+                    <span>Delivery address</span>
+                    <strong>{selectedShipment.deliveryAddress}</strong>
+                  </div>
+                  <div className="shipment-detail-line">
                     <span>Service</span>
                     <strong>{selectedShipment.service}</strong>
                   </div>
@@ -798,8 +688,12 @@ function ShipmentRequests() {
                     <strong>{selectedShipment.dimensions}</strong>
                   </div>
                   <div className="shipment-detail-line">
-                    <span>Pieces</span>
-                    <strong>{selectedShipment.pieces}</strong>
+                    <span>Preferred pickup</span>
+                    <strong>{selectedShipment.pickupDate || "—"}</strong>
+                  </div>
+                  <div className="shipment-detail-line">
+                    <span>Payment by</span>
+                    <strong>{selectedShipment.paymentResponsibility}</strong>
                   </div>
                 </div>
 
@@ -827,8 +721,8 @@ function ShipmentRequests() {
                   <strong>{selectedShipment.trackingNumber || "Not available"}</strong>
                 </div>
                 <div className="shipment-detail-line">
-                  <span>Estimated shipping price</span>
-                  <strong>{selectedShipment.price} {selectedShipment.currency}</strong>
+                  <span>Assigned on</span>
+                  <strong>{selectedShipment.assignedAt || "Not available"}</strong>
                 </div>
               </div>
 
@@ -844,9 +738,7 @@ function ShipmentRequests() {
               </button>
 
               {!selectedShipment.carrier &&
-                ["New Request", "Under Review", "Ready for Assignment"].includes(
-                  selectedShipment.status
-                ) && (
+                selectedShipment.status === "New Request" && (
                   <button
                     className="shipment-btn-primary"
                     onClick={() => openAssignment(selectedShipment)}
@@ -901,20 +793,12 @@ function ShipmentRequests() {
               <div className="shipment-assignment-section">
                 <h3>Available Delivery Partners</h3>
                 <p>
-                  Choose a connected carrier compatible with this route and
-                  requested service.
+                  Select the carrier that will handle this shipment request.
                 </p>
               </div>
 
               <div className="shipment-carrier-list">
-                {carriers
-                  .filter(
-                    (carrier) =>
-                      carrier.active &&
-                      carrier.coverage.includes(selectedShipment.destinationCountry) &&
-                      carrier.services.includes(selectedShipment.service)
-                  )
-                  .map((carrier) => (
+                {carriers.map((carrier) => (
                     <button
                       key={carrier.id}
                       className={`shipment-carrier-option ${
@@ -932,31 +816,26 @@ function ShipmentRequests() {
                       <div className="shipment-carrier-info">
                         <strong>{carrier.name}</strong>
                         <span>{carrier.description}</span>
-                        <small>{carrier.delivery}</small>
+                        <small>{carrier.coverage.join(", ")}</small>
                       </div>
 
                       <div className="shipment-carrier-price">
-                        <strong>{carrier.price} AED</strong>
-                        <span>Estimated</span>
+                        <strong>{carrier.type || "Carrier"}</strong>
+                        <span>{carrier.services.join(" / ")}</span>
                       </div>
 
                       <div className="shipment-carrier-check">
                         {selectedCarrier === carrier.id && <Check size={15} />}
                       </div>
                     </button>
-                  ))}
+                ))}
 
-                {carriers.filter(
-                  (carrier) =>
-                    carrier.active &&
-                    carrier.coverage.includes(selectedShipment.destinationCountry) &&
-                    carrier.services.includes(selectedShipment.service)
-                ).length === 0 && (
+                {carriers.length === 0 && (
                   <div className="shipment-no-carriers">
                     <AlertCircle size={22} />
-                    <strong>No compatible carrier found</strong>
+                    <strong>No active carrier available</strong>
                     <span>
-                      Please review partner coverage and service configuration.
+                      Add or activate a carrier in Carrier Management first.
                     </span>
                   </div>
                 )}
@@ -990,9 +869,10 @@ function ShipmentRequests() {
               <button
                 className="shipment-btn-primary"
                 onClick={assignCarrier}
-                disabled={!selectedCarrier}
+                disabled={!selectedCarrier || assigning}
               >
-                <Send size={15} /> Confirm Assignment
+                <Send size={15} />{" "}
+                {assigning ? "Assigning..." : "Confirm Assignment"}
               </button>
             </div>
           </div>

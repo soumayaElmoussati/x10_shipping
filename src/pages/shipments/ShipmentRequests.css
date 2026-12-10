@@ -1,4 +1,3 @@
-
 /* =====================================
    X10 SHIPPING - SHIPMENT REQUESTS
 ===================================== */
@@ -736,7 +735,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow-y: auto;
+  overflow: hidden;
   animation: shipmentFade .18s ease;
 }
 
@@ -748,12 +747,21 @@
 .shipment-modal {
   width: 100%;
   max-width: 850px;
-  max-height: calc(100vh - 40px);
-  overflow-y: auto;
+  max-height: min(850px, calc(100dvh - 48px));
+
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  /* The modal itself never scrolls: only the body does. */
+  overflow: hidden;
+
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 20px 70px rgba(0,0,0,.25);
+  border-radius: 14px;
+  box-shadow:
+    0 24px 70px rgba(15, 23, 42, .20),
+    0 4px 15px rgba(15, 23, 42, .06);
 }
 
 .shipment-assignment-modal {
@@ -767,6 +775,7 @@
   align-items: flex-start;
   gap: 15px;
   border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
 .shipment-modal-eyebrow {
@@ -812,6 +821,44 @@
   gap: 9px;
   padding: 17px 25px;
   border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--surface);
+}
+
+/* BODY - THE ONLY SCROLLABLE AREA */
+
+.shipment-details-body,
+.shipment-assignment-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(241,90,0,.42) transparent;
+}
+
+.shipment-details-body::-webkit-scrollbar,
+.shipment-assignment-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.shipment-details-body::-webkit-scrollbar-track,
+.shipment-assignment-content::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 5px 0;
+}
+
+.shipment-details-body::-webkit-scrollbar-thumb,
+.shipment-assignment-content::-webkit-scrollbar-thumb {
+  background: rgba(241,90,0,.35);
+  border-radius: 20px;
+}
+
+.shipment-details-body::-webkit-scrollbar-thumb:hover,
+.shipment-assignment-content::-webkit-scrollbar-thumb:hover {
+  background: #F15A00;
 }
 
 /* DETAILS */
@@ -1223,7 +1270,7 @@
   }
 
   .shipment-modal {
-    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
     margin: auto 0;
   }
 
